@@ -1,0 +1,73 @@
+
+
+<?php
+$plaintext = "";
+$encrypted_base64 = "";
+$decrypted_text = "";
+$key ="";
+$iv ="";
+
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+
+
+    $plaintext = $_POST['plaintext'] ?? '';
+
+   // Algorithm (symmetric encryption)
+    $method = "AES-256-CBC";
+
+  //Create key and IV
+    
+    $key = hash('sha256', 'GhadaStrongKey1020304050!', true);
+    $iv = substr(hash('sha256', 'GhadaCustomIV1020304050!', true), 0, openssl_cipher_iv_length($method));
+
+    //Encrypt
+
+    $encrypted = openssl_encrypt($plaintext, $method, $key, OPENSSL_RAW_DATA, $iv);
+   //Encode as base64
+    
+    $encrypted_base64 = base64_encode($encrypted);
+    
+  //Decrypt
+
+    
+    $decrypted_text = openssl_decrypt(base64_decode($encrypted_base64), $method, $key, OPENSSL_RAW_DATA, $iv);
+}
+?>
+
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>AES Encryption - Assignment 1</title>
+    
+</head>
+<body>
+
+<h2>تشفير النص باستخدام AES-256-CBC</h2>
+
+<form method="POST">
+    <label>أدخل النص المراد تشفيره:</label><br>
+    <textarea name="plaintext"><?= htmlspecialchars($plaintext) ?></textarea><br><br>
+    <button type="submit">تشفيــر</button>
+</form>
+
+<?php if ($_SERVER["REQUEST_METHOD"] === "POST") : ?>
+    <div class="box">
+        <div class="title">النص الأصلي:</div>
+        <?= nl2br(htmlspecialchars($plaintext)) ?>
+    </div>
+
+    <div class="box">
+        <div class="title">النص المشفّر (Base64):</div>
+        <?= htmlspecialchars($encrypted_base64) ?>
+    </div>
+
+    <div class="box">
+        <div class="title">النص بعد فك التشفير:</div>
+        <?= nl2br(htmlspecialchars($decrypted_text)) ?>
+    </div>
+<?php endif; ?>
+
+</body>
+</html>
